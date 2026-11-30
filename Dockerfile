@@ -5,14 +5,8 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Sistem bağımlılıkları
-# gcc ve MySQL istemci geliştirme dosyaları: requirements.txt'te derleme gerektiren bir paket çıkarsa diye tutulur. pymysql saf Python'dur; mysqlclient kullanılmaz. Kaldırma yalnızca imaj build'iyle doğrulanmalı.
-# pkg-config derleme ayarlarını bulmaya yarar. Sonundaki 'rm' ile apt önbelleği silinir, imaj küçülür.
-RUN apt-get update && apt-get install -y \
-    gcc \
-    default-libmysqlclient-dev \
-    pkg-config \
-    && rm -rf /var/lib/apt/lists/*
+# Sistem bağımlılıkları: yok. pymysql saf Python'dur; mysqlclient kullanılmaz, gcc ve MySQL istemci geliştirme dosyaları gerekmez.
+# requirements.txt wheel'lerle kurulur; build testi 2026-11-30 (derleme adımı gerekmedi).
 
 # Python bağımlılıkları
 # Bağımlılık dosyası önce kopyalanır: kaynak kod değişse bile pip katmanı önbellekten gelir.
