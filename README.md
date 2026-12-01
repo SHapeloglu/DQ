@@ -220,10 +220,6 @@ psql -U postgres -d dqmetrics -f scripts/migrate_metrics_postgres.sql
 echo "postgresql://dquser:pass@<host>:<port>/dqmetrics" > secrets/files/METRICS_PG_DSN
 ```
 
-### Read Replica (Kod hazır, bağlı değil)
-
-`MetricStore(read_replica_dsn=...)` parametresi okuma yükünü ikincil sunucuya yönlendirebilir. Ancak şu an hiçbir yapılandırma bu parametreyi vermiyor; ortam değişkeni de okunmuyor. Bağlanana kadar okumalar primary üzerinden yapılır.
-
 ### Lokal Geliştirme
 
 ```bash

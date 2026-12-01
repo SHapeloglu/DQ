@@ -42,7 +42,6 @@
 | Trend Yönü (↑/→/↓, %5 tolerans) | ✅ | ❌ | ❌ | ❌ | ❌ |
 | ML-based DetectAnomalies | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Yöntem Filtresi UI | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Read Replica (metrik okuma ayrımı) | ⚠️ (kod var, bağlı değil) | ❌ | ❌ | ❌ | ❌ |
 
 **Sonuç:** DQ-main + AWS Glue yan yana. DQ-main: istatistiksel rigor. Glue: ML blackbox.
 

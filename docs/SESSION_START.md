@@ -15,7 +15,7 @@ Stack: FastAPI + MySQL 8.0 + Airflow + Docker Compose
   duplicate_row, custom_sql, volume_anomaly, zscore_anomaly, row_condition
 - `dq/config.py` → SodaConfig + _resolve_env_vars() + _ASSERTION_MAP (17 entry) + _get_metric_store() ✅
 - `dq/anomaly.py` → AnomalyDetector (z-score + EWMA + Holt-Winters otomatik seçim) + **_detect_trend() trend yönü** ✅
-- `dq/metrics.py` → MetricStore (SQLite dev + Postgres prod) + **read_replica_dsn read-write split** ✅
+- `dq/metrics.py` → MetricStore (SQLite dev + Postgres prod) ✅
 - `dq/connectors.py` → BaseConnector + 8 veritabanı tipi
 - `dq/scoring.py` → get_health_score(), get_score_trend(), get_all_scores()
 - `dq/reporter_v2.py` → full_report() + MetricStore entegrasyonu
@@ -64,7 +64,6 @@ Wizard → kural DB'ye yazılır → Airflow DQOperator → CheckEngine.run()
 - `row_condition` assert tipi: Dataplex gap kapandı ✅
 - **Anomali trend yönü:** _detect_trend() → up (artan), stable (sabit), down (azalan) ✅
 - **Trend badge dashboard'da:** ↑ (yeşil), → (gri), ↓ (kırmızı)
-- **Read replica desteği:** MetricStore(read_replica_dsn=...) → read ops replicadan, write ops primary'ye ✅
 - Anomali yöntem filtresi: zscore / ewma / holt_winters
 - run_detail.html: [ewma] badge desteği
 - `from __future__ import annotations` + Pydantic çakışması: api.py/ui.py'de `Request` import zorunlu
