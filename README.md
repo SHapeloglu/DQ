@@ -12,7 +12,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)](https://www.mysql.com/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue)](https://docs.docker.com/compose/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-239%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-249%20passed-brightgreen)]()
 
 ---
 
@@ -547,7 +547,7 @@ DQ/
 │   └── ui.py                  # Web sayfaları
 ├── templates/                 # Jinja2 HTML şablonları
 ├── dags/                      # Airflow DAG'ları + TOML config'ler
-├── tests/                     # pytest test suite (239 test)
+├── tests/                     # pytest test suite (249 test)
 ├── scripts/                   # Yardımcı scriptler
 ├── secrets/                   # Credential yönetimi
 ├── docs/                      # Benchmark + session başlangıç notları
@@ -578,7 +578,7 @@ DQ/
 ### Geliştirme Kuralları
 
 - Yeni assert tipi eklerken: `engine.py` → `config.py` → `test_engine.py`
-- Tüm testler geçmeli: `239 passed, 3 skipped` (son kayıt: 2026-11-30)
+- Tüm testler geçmeli: `249 passed, 3 skipped` (son kayıt: 2026-12-07)
 - `from __future__ import annotations` ile `Optional[int]` type hint kullanma (Pydantic uyumsuz)
 - Mock path: `routers.api.get_conn` (test'lerde)
 
