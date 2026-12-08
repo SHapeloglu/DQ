@@ -1,0 +1,47 @@
+# checks_dwh_monitor_db.toml
+# dwhmonitor.monitor.dwh_health_log tablosunu kontrol eder (dq-postgres konteyneri).
+# Sırlar secrets_loader üzerinden okunur; değerler bu dosyada yoktur.
+# Tüm kontroller yalnızca SELECT çalıştırır.
+
+[source]
+type     = "postgres"
+host     = "host.docker.internal"   # DQ'nun çalıştığı yerden erişilebilir adres; doğrulanmalı
+port     = 5433                     # dq-postgres host portu (127.0.0.1:5433, yalnız localhost)
+database = "dwhmonitor"
+user     = "secret:DWH_MONITOR_DB_USER"
+password = "secret:DWH_MONITOR_DB_PASSWORD"
+table    = "monitor.dwh_health_log"
+
+[[checks]]
+name   = "Tazelik: son kayıt 24 saat içinde"
+query  = "SELECT EXTRACT(EPOCH FROM (now() - MAX(kontrol_tarihi))) / 3600.0 FROM monitor.dwh_health_log"
+assert = "custom_sql"
+value  = [0, 24]
+tags   = ["critical"]
+
+[[checks]]
+name   = "Sonuç ile severity tutarlı (OK=1, WARNING=2, ERROR=3)"
+query  = "SELECT COUNT(*) FROM monitor.dwh_health_log WHERE NOT ((sonuc = 'OK' AND severity = 1) OR (sonuc = 'WARNING' AND severity = 2) OR (sonuc = 'ERROR' AND severity = 3))"
+assert = "custom_sql"
+value  = 0
+tags   = ["quality"]
+
+[[checks]]
+name   = "id tekil"
+query  = "SELECT COUNT(*) - COUNT(DISTINCT id) FROM monitor.dwh_health_log"
+assert = "duplicate_row"
+value  = 0
+tags   = ["quality"]
+
+[[checks]]
+name   = "Doğal anahtar tekil (tarih, host, db, kontrol kodu)"
+query  = "SELECT COUNT(*) - COUNT(DISTINCT (kontrol_tarihi, host, db_name, kontrol_kodu)) FROM monitor.dwh_health_log"
+assert = "duplicate_row"
+value  = 0
+tags   = ["quality"]
+
+# Notlar:
+# - Hacim kontrolü yok: volume_anomaly sabit baseline ister, günlük sayı değiştiği için uygun değil.
+#   zscore_anomaly ile yapılmalı (metrik deposu gerekir).
+# - freshness_hours assertion'ı _ASSERTION_MAP'te yok; bu yüzden custom_sql kullanıldı.
+# - sonuc alanı PostgreSQL enum'u (OK, WARNING, ERROR); değer kontrolü enum tarafından zaten sağlanıyor.
