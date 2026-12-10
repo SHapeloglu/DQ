@@ -8,7 +8,10 @@ bilinen bir assertion'a çevrilmesini kontrol eder.
 import tomllib
 from pathlib import Path
 
+import inspect
+
 from dq.config import _parse_check
+from dq.connectors import PostgresConnector
 
 TOML_YOLU = Path(__file__).resolve().parent.parent / "dags" / "checks_dwh_monitor_db.toml"
 
@@ -41,3 +44,15 @@ def test_sorgular_yalnizca_select_icerir():
         sorgu = raw["query"].upper()
         for yasak in ("INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "TRUNCATE"):
             assert yasak not in sorgu, f"{raw['name']} içinde {yasak} var"
+
+
+def test_kaynak_anahtarlari_postgres_baglayicisinin_parametreleri():
+    # Neden: `table` gibi bağlayıcının kabul etmediği bir anahtar, Airflow'da
+    # ilk çalıştırmada TypeError ile kontrolleri düşürür. Bu test bunu yakalar.
+    kaynak = dict(_yukle()["source"])
+    kaynak.pop("type")
+    parametreler = set(inspect.signature(PostgresConnector.__init__).parameters) - {"self"}
+    bilinmeyen = set(kaynak) - parametreler
+    assert not bilinmeyen, f"PostgresConnector bu anahtarları kabul etmiyor: {sorted(bilinmeyen)}"
+    eksik = parametreler - set(kaynak)
+    assert not eksik, f"Kaynakta eksik parametreler: {sorted(eksik)}"
