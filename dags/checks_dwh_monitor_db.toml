@@ -10,7 +10,6 @@ port     = 5433                     # dq-postgres host portu (127.0.0.1:5433, ya
 database = "dwhmonitor"
 user     = "secret:DWH_MONITOR_DB_USER"
 password = "secret:DWH_MONITOR_DB_PASSWORD"
-table    = "monitor.dwh_health_log"
 
 [[checks]]
 name   = "Tazelik: son kayıt 24 saat içinde"
