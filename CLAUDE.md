@@ -17,7 +17,7 @@ docker compose ps
 docker logs --tail 100 dq-web
 docker exec -i mysql-ortak mysql -u uygulama -p"$ORTAK_SIFRE" dq   # şifre /opt/mysql-ortak/.env'de; md'ye yazma
 python -m py_compile main.py                              # hızlı sözdizimi kontrolü
-pytest                                                    # son kayıt: 252 passed, 3 skipped (2026-12-08, dwh_monitor kontrol TOML'u eklendi)
+pytest                                                    # son kayıt: 255 passed, 3 skipped (2026-12-11, dwh_monitor DAG'ı eklendi)
 ```
 
 ## Kurallar ve tuzaklar

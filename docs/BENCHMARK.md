@@ -1,6 +1,6 @@
 # DQ-main vs Rakipler — Benchmark Raporu
 
-**Tarih:** Ağustos 2026 | **DQ-main Versiyonu:** v1.0 (252 test, 3 skipped, 2026-12-08) | **Pazar:** Açık kaynak + self-hosted
+**Tarih:** Ağustos 2026 | **DQ-main Versiyonu:** v1.0 (255 test, 3 skipped, 2026-12-11) | **Pazar:** Açık kaynak + self-hosted
 
 ---
 

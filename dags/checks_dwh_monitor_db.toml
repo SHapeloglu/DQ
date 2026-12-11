@@ -5,8 +5,8 @@
 
 [source]
 type     = "postgres"
-host     = "host.docker.internal"   # DQ'nun çalıştığı yerden erişilebilir adres; doğrulanmalı
-port     = 5433                     # dq-postgres host portu (127.0.0.1:5433, yalnız localhost)
+host     = "dq-postgres"            # ortak-db ağı üzerinden konteyner adı
+port     = 5432                     # konteyner içi port
 database = "dwhmonitor"
 user     = "secret:DWH_MONITOR_DB_USER"
 password = "secret:DWH_MONITOR_DB_PASSWORD"
