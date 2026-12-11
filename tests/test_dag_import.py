@@ -20,6 +20,7 @@ DQ_DAG_DOSYALARI = [
     "dq_postgres_dag.py",
     "dq_oracle_dag.py",
     "dq_mongo_dag.py",
+    "dq_dwh_monitor_dag.py",
 ]
 TUM_DAGLAR = DQ_DAG_DOSYALARI + [SCHEDULED_DAG]
 
