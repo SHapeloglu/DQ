@@ -17,7 +17,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+import logging
 import statistics
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -168,7 +171,7 @@ def _holt_winters_detect(name: str, current: float, hist: list[float],
                          threshold: float) -> AnomalyResult:
     """
     Holt-Winters (üstel düzleştirme, trend + mevsimsel) ile bir sonraki değeri tahmin eder ve gerçek değerle farkına bakar. Çok veri gerektirir.
-    statsmodels kurulu değilse z-skor yöntemine geri döner. Model hatasında anomali yok (False) sonucu ve hata mesajı döner.
+    statsmodels kurulu değilse veya model hata verirse z-skor yöntemine geri döner (model hatası log'a uyarı olarak yazılır).
     """
     try:
         from statsmodels.tsa.holtwinters import ExponentialSmoothing
@@ -216,8 +219,9 @@ def _holt_winters_detect(name: str, current: float, hist: list[float],
         return _zscore_detect(name, current, hist, threshold)
 
     except Exception as exc:
-        return AnomalyResult(name, current, False, 0.0, "holt_winters",
-                             message=f"Model hatası, z-score'a geri dönüldü: {exc}")
+        # Model hatası sessizce yutulmaz: uyarı log'a yazılır ve z-skor ile devam edilir.
+        logger.warning("Holt-Winters model hatası (%s), z-score'a dönülüyor: %s", name, exc)
+        return _zscore_detect(name, current, hist, threshold)
 
 
 # ── Ana sınıf ─────────────────────────────────────────────────────────────────

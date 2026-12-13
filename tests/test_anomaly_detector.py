@@ -63,3 +63,28 @@ class TestAnomalyDetectorDecimal:
         results = detector.detect_all([fake_result])
         assert len(results) == 1
         assert results[0].metric_name == "tazelik"
+
+
+class TestHoltWintersModelHatasi:
+    """Holt-Winters model hatası: sessizce yutulmamalı; uyarı loglanmalı ve z-skor ile devam edilmeli."""
+
+    def test_model_hatasi_loglanir_ve_zscore_a_doner(self, monkeypatch, caplog):
+        """ExponentialSmoothing hata verirse: method 'zscore' olmalı, uyarı log'a yazılmalı, büyük sapma yine anomali sayılmalı."""
+        import logging
+        import statsmodels.tsa.holtwinters as hw
+
+        def patlayan(*args, **kwargs):
+            raise RuntimeError("yapay model hatası")
+
+        monkeypatch.setattr(hw, "ExponentialSmoothing", patlayan)
+        gecmis = history_values(20)
+
+        with caplog.at_level(logging.WARNING, logger="dq.anomaly"):
+            from dq.anomaly import _holt_winters_detect
+            sonuc = _holt_winters_detect("siparis", 9999.0, gecmis, 3.0)
+
+        assert sonuc.method == "zscore"
+        assert sonuc.is_anomaly is True
+        assert "Model hatası" not in sonuc.message
+        assert any("Holt-Winters model hatası" in r.message and "yapay model hatası" in r.message
+                   for r in caplog.records)
