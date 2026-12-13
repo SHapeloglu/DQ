@@ -61,7 +61,8 @@ class AnomalyResult:
 
 def _values(history: list[dict]) -> list[float]:
     """Geçmiş kayıt listesinden (`{run_at, value}` sözlükleri) yalnız sayısal değerleri çıkarır; None değerler atlanır."""
-    return [h["value"] for h in history if h["value"] is not None]
+    # PostgreSQL NUMERIC sütunları Decimal döndürür; istatistik ve float işlemleri için float'a çevrilir.
+    return [float(h["value"]) for h in history if h["value"] is not None]
 
 
 
@@ -245,6 +246,9 @@ class AnomalyDetector:
         if current_value is None:
             return AnomalyResult(metric_name, None, False, 0.0, "none",
                                  message="Mevcut değer None")
+
+        # Kaynak sorgu (ör. custom_sql) Decimal döndürebilir; geçmiş değerlerle karışmaması için float'a çevrilir.
+        current_value = float(current_value)
 
         # Yöntem seçimi: veri miktarına göre otomatik
         # < 5  → zscore  (basit, az veri)
