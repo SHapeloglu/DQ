@@ -12,7 +12,30 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from typing import Any
+import re
 from cache_layer import profile_cache
+
+
+# ── PII kolon adı anahtarları ────────────────────────────────────────────────
+# Uzun anahtarlar kolon adının içinde geçmesi yeterli sayılır (ör. "password" → "user_password").
+# Kısa anahtarlar ("ad", "tc") yalnızca tam kelime olarak eşleşir; aksi halde "load", "adet", "status" gibi kolonlar yanlış işaretlenir.
+PII_KW = ("email", "mail", "telefon", "phone", "iban", "soyad", "isim", "dogum", "birth",
+          "adres", "address", "pasaport", "passport", "kredi", "credit", "hesap", "account",
+          "sifre", "password", "tckn", "konum", "location", "ip_")
+PII_KISA_KW = ("ad", "tc")
+
+
+def pii_anahtar_bul(kolon_adi: str) -> str | None:
+    """Kolon adında eşleşen ilk PII anahtarını döndürür; eşleşme yoksa None."""
+    ad = kolon_adi.lower()
+    kelimeler = set(re.split(r"[^a-z0-9ğüşıöç]+", ad))
+    for kw in PII_KISA_KW:
+        if kw in kelimeler:
+            return kw
+    for kw in PII_KW:
+        if kw in ad:
+            return kw
+    return None
 
 
 # ── Katman 2: Hızlı kolon çekme ──────────────────────────────────────────────
@@ -178,7 +201,6 @@ def profile_source(connector, source_id: int, db_conn) -> dict:
                 (source_id,)
             )
             # Yeni profil verilerini ekle
-            _pii_kw = {"email", "mail", "tc", "tckn", "telefon", "phone", "iban", "ad", "soyad", "isim", "dogum", "birth", "adres", "address", "pasaport", "passport", "kredi", "credit", "hesap", "account", "sifre", "password", "ip_", "konum", "location"}
             rows_to_insert = [
                 (
                     source_id,
@@ -194,8 +216,8 @@ def profile_source(connector, source_id: int, db_conn) -> dict:
                     col["min_length"],
                     col["max_length"],
                     profiled_at,
-                    int(any(k in col["column"].lower() for k in _pii_kw)),
-                    next((k for k in _pii_kw if k in col["column"].lower()), None),
+                    int(pii_anahtar_bul(col["column"]) is not None),
+                    pii_anahtar_bul(col["column"]),
                 )
                 for col in columns_data
             ]

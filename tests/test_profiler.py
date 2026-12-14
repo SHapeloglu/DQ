@@ -162,3 +162,30 @@ class TestNormalizePattern:
     def test_date(self):
         """'created_at' → '*_date' deseni (tarih kolonları)."""
         assert normalize_column_pattern("created_at") == "*_date"
+
+
+class TestPiiAnahtar:
+    """PII kolon adı eşleştirmesi: kısa anahtarlar yalnızca tam kelime olarak eşleşir."""
+    def test_uzun_anahtar_alt_dize_olarak_eslesir(self):
+        from profiler import pii_anahtar_bul
+        assert pii_anahtar_bul("user_password") == "password"
+        assert pii_anahtar_bul("musteri_email") == "email"
+
+    def test_kisa_anahtar_tam_kelime_eslesir(self):
+        from profiler import pii_anahtar_bul
+        assert pii_anahtar_bul("ad") == "ad"
+        assert pii_anahtar_bul("ad_soyad") == "ad"
+        assert pii_anahtar_bul("tc") == "tc"
+
+    def test_kisa_anahtar_alt_dizede_eslesmez(self):
+        from profiler import pii_anahtar_bul
+        for kolon in ("load", "adet", "status", "address_line_id_x", "rate"):
+            # "address" uzun anahtar olarak eşleşebilir; kısa "ad"/"tc" eşleşmemeli
+            assert pii_anahtar_bul(kolon) != "ad", kolon
+            assert pii_anahtar_bul(kolon) != "tc", kolon
+        assert pii_anahtar_bul("load") is None
+        assert pii_anahtar_bul("status") is None
+
+    def test_eslesme_yoksa_none(self):
+        from profiler import pii_anahtar_bul
+        assert pii_anahtar_bul("siparis_tutari") is None
