@@ -3,7 +3,7 @@ from __future__ import annotations
 import json as _json
 from typing import List, Any, Dict, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -169,7 +169,7 @@ def api_post_run(payload: RunPayload):
                         _enabled = 1
                 am = load_alert_manager(_ac) if _enabled else None
             finally:
-                _ac.close()
+                release_conn(_ac)
             if am:
                 am.send(payload.results, run_id=run_id, source_name=payload.dag_id or "")
         except Exception:
@@ -178,7 +178,7 @@ def api_post_run(payload: RunPayload):
 
 
 @router.get("/api/results")
-def api_results(limit: int = 500, passed: Optional[bool] = None):
+def api_results(limit: int = Query(500, ge=1, le=5000), passed: Optional[bool] = None):
     """Son kontrol sonuçlarını (en yeniden eskiye) döndürür. `passed` verilirse yalnız geçen (true) ya da kalan (false) sonuçlar gelir. `limit` ile kayıt sayısı sınırlanır."""
     conn = get_conn()
     try:
@@ -203,7 +203,7 @@ def api_results(limit: int = 500, passed: Optional[bool] = None):
 # ── OData ─────────────────────────────────────────────────────────────────────
 
 @router.get("/odata/Results")
-def odata_results(top: int = 500, skip: int = 0):
+def odata_results(top: int = Query(500, ge=1, le=5000), skip: int = Query(0, ge=0)):
     """
     Sonuçları OData formatında döndürür (Power BI gibi araçlar için). `top` alınacak kayıt sayısı, `skip` atlanacak kayıt sayısıdır (sayfalama).
     `passed` alanı 0/1 değerinden true/false'a çevrilir.
