@@ -1,6 +1,6 @@
 # Custom Script Sandbox Tasarımı
 
-Durum: taslak, karar bekliyor
+Durum: karar verildi (2026-12-14): özel script kapalı kalır, Sandbox B uygulanmaz. Bu belge yalnız geçmiş tasarım kaydıdır.
 Tarih: 2026-11-11
 Kapsam: `custom_script_assertion` ve `/api/scripts/test` için izolasyon. Bu belge yalnız tasarımdır; kod değişikliği yoktur.
 
