@@ -90,6 +90,23 @@ def release_conn(conn):
     _get_pool().release(conn)
 
 
+def _indeks_olustur(conn, tablo: str, ad: str, kolonlar: str) -> None:
+    """İndeks yoksa oluşturur (MySQL'de CREATE INDEX IF NOT EXISTS yoktur). Başarısızlık açılışı durdurmaz; yalnız uyarı yazar."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM information_schema.statistics "
+                "WHERE table_schema = DATABASE() AND table_name = %s AND index_name = %s LIMIT 1",
+                (tablo, ad),
+            )
+            if cur.fetchone():
+                return
+            # tablo/ad/kolonlar bu dosyadaki sabit değerlerdir (kullanıcı girdisi değil).
+            cur.execute(f"CREATE INDEX {ad} ON {tablo} ({kolonlar})")
+    except Exception as e:
+        print(f"⚠ İndeks oluşturulamadı ({ad}): {e}")
+
+
 def init_db():
     """Tabloları oluşturur — uygulama başlarken çağrılır."""
     conn = get_conn()
@@ -199,7 +216,12 @@ def init_db():
                 )
             """)
 
+        # Ana sayfa skorları (kaynak başına son çalıştırma) ve panolar runs tablosunu source_id/run_at ile sorgular;
+        # indeks yoksa tablo büyüdükçe her sayfa açılışı tam tarama yapar.
+        _indeks_olustur(conn, "runs", "idx_runs_source_run_at", "source_id, run_at")
+        _indeks_olustur(conn, "runs", "idx_runs_run_at", "run_at")
+
         conn.commit()
         print("✓ Veritabanı tabloları hazır")
     finally:
-        conn.close()
+        release_conn(conn)

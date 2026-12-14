@@ -18,7 +18,7 @@ from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from database import get_conn
+from database import get_conn, release_conn
 from extensions import checks_to_toml, AlertManager, run_migration, load_alert_manager
 from sifre_kasasi import encrypt_secret
 
@@ -129,7 +129,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
                     })
 
         finally:
-            conn.close()
+            release_conn(conn)
 
         return templates.TemplateResponse("dashboard.html", {
             "request":      request,
@@ -164,7 +164,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
                 )
                 checks = cur.fetchall()
         finally:
-            conn.close()
+            release_conn(conn)
 
         toml_content = checks_to_toml(source, checks)
         filename     = f"dq_{source['name'].replace(' ', '_')}.toml"
@@ -198,7 +198,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
                 )
             conn.commit()
         finally:
-            conn.close()
+            release_conn(conn)
 
         return RedirectResponse("/checks?msg=Kural+durumu+güncellendi", status_code=303)
 
@@ -220,7 +220,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
                 )
             conn.commit()
         finally:
-            conn.close()
+            release_conn(conn)
 
         return RedirectResponse("/checks?msg=Test+modu+güncellendi", status_code=303)
 
@@ -237,7 +237,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
                 cur.execute("SELECT * FROM alert_settings LIMIT 1")
                 settings = cur.fetchone() or {}
         finally:
-            conn.close()
+            release_conn(conn)
 
         return templates.TemplateResponse("alerts.html", {
             "request":  request,
@@ -292,7 +292,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
                           smtp_port, smtp_user, smtp_pass_db, alert_trigger))
             conn.commit()
         finally:
-            conn.close()
+            release_conn(conn)
 
         return RedirectResponse("/settings/alerts?msg=Ayarlar+kaydedildi", status_code=303)
 
@@ -304,7 +304,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
         try:
             alert = load_alert_manager(conn)
         finally:
-            conn.close()
+            release_conn(conn)
 
         if not alert:
             return {"message": "Önce uyarı ayarlarını kaydet"}
@@ -330,7 +330,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
         try:
             ok = run_migration(conn)
         finally:
-            conn.close()
+            release_conn(conn)
         return {"success": ok}
 
 
