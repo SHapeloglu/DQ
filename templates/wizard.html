@@ -707,7 +707,7 @@ async function loadColumns(){
                 if (!el) return;
                 const current = el.value;
                 el.innerHTML = cols.map(c =>
-                    `<option value="${c}" ${c===current?'selected':''}>${c}</option>`
+                    `<option value="${esc(c)}" ${c===current?'selected':''}>${esc(c)}</option>`
                 ).join('');
             });
 
@@ -715,7 +715,7 @@ async function loadColumns(){
             const list = document.getElementById('columns-list');
             if (row && list) {
                 list.innerHTML = cols.map(c =>
-                    `<button onclick="selectColumn('${c}')" class="px-3 py-1 border border-gray-200 rounded-full text-xs text-gray-600 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 transition">${c}</button>`
+                    `<button onclick="selectColumn(${escAttr(c)})" class="px-3 py-1 border border-gray-200 rounded-full text-xs text-gray-600 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 transition">${esc(c)}</button>`
                 ).join('');
                 row.classList.remove('hidden');
             }
@@ -762,20 +762,18 @@ async function runProfile() {
     }
 }
 
-function showPiiBanner(piiCols) {
-    const el = document.getElementById('pii-banner');
-    if (!el) return;
-    if (!piiCols || piiCols.length === 0) { el.classList.add('hidden'); return; }
-    const names = piiCols.map(c => `<b>${c.column_name}</b> (${c.pii_type||'PII'})`).join(', ');
-    el.innerHTML = '⚠️ KVKK kapsamında kolon tespit edildi: ' + names;
-    el.classList.remove('hidden');
+// Sunucudan gelen değerler (kolon adı, öneri metni vb.) innerHTML'e kaçışlanarak yazılır (XSS).
+// escAttr: satır içi onclick bağımsız değişkeni için; JSON dizesi + HTML kaçışı, tırnaktan çıkışı engeller.
+function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 }
+function escAttr(v) { return esc(JSON.stringify(v ?? '')); }
 
 function showPiiBanner(piiCols) {
     const el = document.getElementById('pii-banner');
     if (!el) return;
     if (!piiCols || piiCols.length === 0) { el.classList.add('hidden'); return; }
-    const names = piiCols.map(c => `<b>${c.column_name}</b> (${c.pii_type||'PII'})`).join(', ');
+    const names = piiCols.map(c => `<b>${esc(c.column_name)}</b> (${esc(c.pii_type||'PII')})`).join(', ');
     el.innerHTML = '⚠️ KVKK kapsamında kolon tespit edildi: ' + names;
     el.classList.remove('hidden');
 }
@@ -789,23 +787,23 @@ function showProfileResults(columns, suggestions, glossary={}) {
         const g = glossary[cname] || {};
         const gRow = (g.business_name||g.description||g.owner) ? `
             <div class='mt-1 pt-1 border-t border-gray-200 text-xs text-indigo-700 flex flex-wrap gap-2'>
-                ${g.business_name ? `<span>📖 <b>${g.business_name}</b></span>` : ''}
-                ${g.description  ? `<span class='text-gray-500'>${g.description}</span>` : ''}
-                ${g.owner        ? `<span>👤 ${g.owner}</span>` : ''}
+                ${g.business_name ? `<span>📖 <b>${esc(g.business_name)}</b></span>` : ''}
+                ${g.description  ? `<span class='text-gray-500'>${esc(g.description)}</span>` : ''}
+                ${g.owner        ? `<span>👤 ${esc(g.owner)}</span>` : ''}
             </div>` : '';
         return `
         <div class="bg-gray-50 border border-gray-100 rounded-lg p-3 mb-2">
             <div class="flex justify-between items-center mb-1">
-                <span class="text-sm font-medium text-gray-900">${c.column_name||c.column}</span>
-                <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">${c.col_type||c.type}</span>
+                <span class="text-sm font-medium text-gray-900">${esc(c.column_name||c.column)}</span>
+                <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">${esc(c.col_type||c.type)}</span>
             </div>
             <div class="flex gap-3 flex-wrap text-xs text-gray-500">
-                <span>Satır: <b>${c.row_count}</b></span>
-                <span>Null: <b>${c.null_pct}%</b></span>
-                <span>Benzersiz: <b>${c.distinct_count}</b></span>
-                ${c.min_val||c.min ? `<span>Min: <b>${c.min_val||c.min}</b></span>` : ''}
-                ${c.max_val||c.max ? `<span>Max: <b>${c.max_val||c.max}</b></span>` : ''}
-                ${c.avg_val ? `<span>Ort: <b>${c.avg_val}</b></span>` : ''}
+                <span>Satır: <b>${esc(c.row_count)}</b></span>
+                <span>Null: <b>${esc(c.null_pct)}%</b></span>
+                <span>Benzersiz: <b>${esc(c.distinct_count)}</b></span>
+                ${c.min_val||c.min ? `<span>Min: <b>${esc(c.min_val||c.min)}</b></span>` : ''}
+                ${c.max_val||c.max ? `<span>Max: <b>${esc(c.max_val||c.max)}</b></span>` : ''}
+                ${c.avg_val ? `<span>Ort: <b>${esc(c.avg_val)}</b></span>` : ''}
             </div>
             ${gRow}
         </div>`;
@@ -816,17 +814,17 @@ function showProfileResults(columns, suggestions, glossary={}) {
         <div id="sugg-${idx}" class="bg-green-50 border border-green-100 rounded-lg p-3 mb-2 hover:border-green-300 transition">
             <div class="flex justify-between items-center gap-2">
                 <span class="text-sm font-medium text-green-800 cursor-pointer flex-1"
-                      onclick="applySuggestion('${s.type}','${s.column}','${s.assert_type}','${s.assert_value}',${s.library_pattern_id ?? 'null'})">
-                      ${s.title}
+                      onclick="applySuggestion(${escAttr(s.type)},${escAttr(s.column)},${escAttr(s.assert_type)},${escAttr(s.assert_value)},${Number.isInteger(s.library_pattern_id) ? s.library_pattern_id : 'null'})">
+                      ${esc(s.title)}
                 </span>
                 <span class="text-xs text-green-600">${s.confidence==='high'?'★ Yüksek':'◐ Orta'}</span>
                 <button type="button" title="Bu öneri uygun değil"
                         class="text-xs text-gray-400 hover:text-red-600 px-1"
-                        onclick="rejectSuggestion(event, ${idx}, '${s.column}', '${s.type}', ${s.library_pattern_id ?? 'null'})">✕</button>
+                        onclick="rejectSuggestion(event, ${idx}, ${escAttr(s.column)}, ${escAttr(s.type)}, ${Number.isInteger(s.library_pattern_id) ? s.library_pattern_id : 'null'})">✕</button>
             </div>
             <p class="text-xs text-green-700 mt-1 cursor-pointer"
-               onclick="applySuggestion('${s.type}','${s.column}','${s.assert_type}','${s.assert_value}',${s.library_pattern_id ?? 'null'})">
-               ${s.reason} — <u>Uygula</u>
+               onclick="applySuggestion(${escAttr(s.type)},${escAttr(s.column)},${escAttr(s.assert_type)},${escAttr(s.assert_value)},${Number.isInteger(s.library_pattern_id) ? s.library_pattern_id : 'null'})">
+               ${esc(s.reason)} — <u>Uygula</u>
             </p>
         </div>`).join('');
 

@@ -1,6 +1,6 @@
 """scoring.py — Kaynak başına 0-100 sağlık skoru."""
 from __future__ import annotations
-from database import get_conn
+from database import get_conn, release_conn
 
 
 def get_health_score(source_id: int) -> dict:
@@ -16,7 +16,7 @@ def get_health_score(source_id: int) -> dict:
             )
             row = cur.fetchone()
     finally:
-        conn.close()
+        release_conn(conn)
 
     if not row or not row["total"]:
         return {"source_id": source_id, "score": None, "light": "grey", "run_at": None}
@@ -50,7 +50,7 @@ def get_score_trend(source_id: int, days: int = 7) -> list[dict]:
             )
             rows = cur.fetchall()
     finally:
-        conn.close()
+        release_conn(conn)
 
     return [{"day": str(r["day"]), "score": r["score"]} for r in rows]
 
@@ -72,7 +72,7 @@ def get_all_scores() -> list[dict]:
             )
             rows = cur.fetchall()
     finally:
-        conn.close()
+        release_conn(conn)
 
     result = []
     for r in rows:

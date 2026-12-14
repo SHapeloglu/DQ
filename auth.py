@@ -98,6 +98,16 @@ def decode_token(token: str) -> dict | None:
         return None
 
 
+def _baglanti_birak(conn) -> None:
+    """Bağlantıyı havuza iade eder. Havuz kullanılamıyorsa (ör. testte pymysql yok) bağlantıyı kapatır.
+    Neden: conn.close() havuzdaki bağlantıyı yok eder; havuz boşalır ve her istek yeni bağlantı açar."""
+    try:
+        from database import release_conn
+        release_conn(conn)
+    except Exception:
+        conn.close()
+
+
 # ── Kullanıcı DB işlemleri ────────────────────────────────────────────────────
 
 def get_user(conn, username: str) -> dict | None:
@@ -199,7 +209,7 @@ def _guncel_kullanici(username: str) -> dict | None:
         return None
     finally:
         if conn is not None:
-            conn.close()
+            _baglanti_birak(conn)
 
 
 # ── Genel yetki kapısı ───────────────────────────────────────────────────────
@@ -395,7 +405,7 @@ def register_auth_routes(app, templates, get_conn_fn):
             ensure_users_table(conn)
             user = authenticate_user(conn, username, password)
         finally:
-            conn.close()
+            _baglanti_birak(conn)
 
         if not user:
             _basarisiz_kaydet(anahtar)
@@ -442,7 +452,7 @@ def register_auth_routes(app, templates, get_conn_fn):
                 cur.execute("SELECT id,username,email,role,is_active,created_at FROM users ORDER BY id")
                 users = cur.fetchall()
         finally:
-            conn.close()
+            _baglanti_birak(conn)
         return templates.TemplateResponse("users.html", {
             "request": request, "users": users,
             "msg": msg, "current_user": user,
@@ -462,7 +472,7 @@ def register_auth_routes(app, templates, get_conn_fn):
         try:
             ok = create_user(conn, username, email, password, role)
         finally:
-            conn.close()
+            _baglanti_birak(conn)
 
         if ok:
             return RedirectResponse("/admin/users?msg=Kullanıcı+eklendi", status_code=303)
@@ -479,5 +489,5 @@ def register_auth_routes(app, templates, get_conn_fn):
                 cur.execute("DELETE FROM users WHERE id = %s", (user_id,))
             conn.commit()
         finally:
-            conn.close()
+            _baglanti_birak(conn)
         return RedirectResponse("/admin/users?msg=Kullanıcı+silindi", status_code=303)

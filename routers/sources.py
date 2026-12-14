@@ -1,6 +1,7 @@
 """routers/sources.py — /sources CRUD route'ları"""
 from __future__ import annotations
 import json
+import re
 
 from fastapi import APIRouter, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -12,6 +13,22 @@ from sifre_kasasi import encrypt_config_password, decrypt_config_password
 router = APIRouter()
 # Şablon klasörü göreli bir yol olarak verilmiş; uygulama proje kök klasöründen başlatılmalıdır.
 templates = Jinja2Templates(directory="templates")
+
+# Tablo adı connector'da sorgu metnine eklenir (FROM source → FROM <tablo>); bu yüzden yalnız güvenli karakterlere izin verilir.
+_TABLO_ADI = re.compile(r"^[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*)?$")
+
+
+def _tablo_adi(adaylar: list[str]) -> str:
+    """Formda aynı adlı birden çok `table` alanı olabilir (kaynak türüne göre bölümler); ilk dolu olanı alır.
+    Boşsa "" döner (connector varsayılanı `source` kalır). Geçersiz karakter varsa 400 verir."""
+    for a in adaylar or []:
+        a = (a or "").strip()
+        if a:
+            if not _TABLO_ADI.match(a):
+                raise HTTPException(400, "Tablo adı yalnız harf, rakam, alt çizgi ve en fazla bir nokta içerebilir")
+            return a
+    return ""
+
 
 
 @router.get("/sources", response_class=HTMLResponse)
@@ -53,6 +70,7 @@ def source_create(
     database: str = Form(""),
     user:     str = Form(""),
     password: str = Form(""),
+    table:    list[str] = Form([]),
 ):
     """
     Yeni kaynağı kaydeder. Tür `csv` ise yalnız dosya yolu, değilse sunucu/veritabanı bilgileri saklanır. Bilgiler JSON metin olarak `config` alanına yazılır.
@@ -64,6 +82,9 @@ def source_create(
     else:
         config = {"host": host, "port": port, "database": database,
                   "user": user, "password": password}
+        tablo = _tablo_adi(table)
+        if tablo:
+            config["table"] = tablo
         # Parola config'e yazılmadan önce şifrelenir (sifre_kasasi).
         encrypt_config_password(config)
 
@@ -114,6 +135,7 @@ def source_update(
     database: str = Form(""),
     user:     str = Form(""),
     password: str = Form(""),
+    table:    list[str] = Form([]),
 ):
     """
     Mevcut kaynağın adını, türünü ve bağlantı bilgilerini günceller. Tüm `config` her zaman baştan yazılır.
@@ -125,6 +147,9 @@ def source_update(
     else:
         config = {"host": host, "port": port, "database": database,
                   "user": user, "password": password}
+        tablo = _tablo_adi(table)
+        if tablo:
+            config["table"] = tablo
         # Parola config'e yazılmadan önce şifrelenir (sifre_kasasi).
         encrypt_config_password(config)
 
