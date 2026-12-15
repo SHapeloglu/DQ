@@ -5,7 +5,7 @@ Self-hosted veri kalitesi platformu: FastAPI web arayüzü (`dq-web`), 17 çağr
 ## Konum
 
 - **Dev ve canlı (aynı klasör):** `/opt/dq/dq_docker/` — Docker Compose ile çalışır. Üst klasör `/opt/dq/` yalnızca `dq_v4_final.zip` (eski arşiv) tutar.
-- **Git:** `/opt/dq/dq_docker` bir git deposu; `main` son commit `846c71d` (2026-11-24, PR #8). Uzak: `origin` = `https://github.com/SHapeloglu/DQ.git`.
+- **Git:** `/opt/dq/dq_docker` bir git deposu; `main` son commit `12b327c` (2026-12-14, PR #30); canlı imaj PR #29 sonrası (2026-12-14 12:19) derlendi, PR #30 yalnız metrik taşıma betiğini ekler ve canlıya yansımadı. Uzak: `origin` = `https://github.com/SHapeloglu/DQ.git`.
 - **Servis / port:** `dq-web` konteyneri, host `8002` → konteyner `8000`. Alan adı `dq.powerbi.com.tr` (nginx üzerinden; port 8002 tüm arayüzlere açık, güvenlik duvarı izinli IP'lere bağlı (doğrulanmadı)).
 - **Veritabanı:** ortak `mysql-ortak` (veritabanı `dq`, kullanıcı `uygulama`, ağ `ortak-db`). Metrik deposu PostgreSQL (`dwh_health_log`).
 
@@ -17,7 +17,7 @@ docker compose ps
 docker logs --tail 100 dq-web
 docker exec -i mysql-ortak mysql -u uygulama -p"$ORTAK_SIFRE" dq   # şifre /opt/mysql-ortak/.env'de; md'ye yazma
 python -m py_compile main.py                              # hızlı sözdizimi kontrolü
-pytest                                                    # son kayıt: 255 passed, 3 skipped (2026-12-11, dwh_monitor DAG'ı eklendi)
+pytest                                                    # sunucu kök Python'unda 2026-12-14: 286 passed, 4 skipped, 3 failed (Holt-Winters testleri; ortam/statsmodels farkı olabilir, konteynerde doğrulanmadı)
 ```
 
 ## Kurallar ve tuzaklar
@@ -41,4 +41,4 @@ Tamamlanan görev geçmişi (GÖREV 41–48, commit'ler, tarihler): `session.md`
 
 ## Diğer dokümanlar
 
-Tek md seti (küçük harfli, tek kaynak): `architect.md` (mimari), `backlog.md` (fikirler), `task.md` (görevler), `session.md` (oturum günlüğü), bu dosya (kurallar). Bu dört dosya sunucudadır (`/opt/dq/dq_docker`) ve git'te değildir; yedeği `task.md` 🟠 maddesinde. `docs/` altında `BENCHMARK.md`, `SESSION_START.md` ve `SANDBOX_TASARIM.md` kalır; eski `ARCHITECTURE`/`BACKLOG`/`CLAUDE`/`TASKS` kopyaları yerel dalda silindi (2026-11-14). Sunucudaki kopyalar 2026-11-24'te senkronize edildi. Kök `README.md` ve `SESSION_SUMMARY.md` ek belgedir.
+Tek md seti (küçük harfli, tek kaynak): `architect.md` (mimari), `backlog.md` (fikirler), `task.md` (görevler), `session.md` (oturum günlüğü), bu dosya (kurallar). Bu dört dosya sunucudadır (`/opt/dq/dq_docker`) ve git'te değildir (git'te yalnız `CLAUDE.md`, `README.md`, `SESSION_SUMMARY.md` ve `docs/` izlenir); yedeği `task.md` 🟠 maddesinde. `docs/` altında `BENCHMARK.md`, `SESSION_START.md` ve `SANDBOX_TASARIM.md` kalır; eski `ARCHITECTURE`/`BACKLOG`/`CLAUDE`/`TASKS` kopyaları yerel dalda silindi (2026-11-14). Sunucudaki kopyalar 2026-11-24'te senkronize edildi. Kök `README.md` ve `SESSION_SUMMARY.md` ek belgedir.

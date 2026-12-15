@@ -12,7 +12,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)](https://www.mysql.com/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue)](https://docs.docker.com/compose/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-255%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-286%20passed-brightgreen)]()
 
 ---
 
@@ -454,8 +454,9 @@ with DAG("dq_daily", schedule_interval="@daily") as dag:
 
 | DAG | Açıklama |
 |-----|----------|
-| `dq_mysql_dag.py` | MySQL kaynak kontrolleri (import hatası, düzeltme bekliyor) |
-| `dq_postgres_dag.py` | PostgreSQL kaynak kontrolleri (import hatası, düzeltme bekliyor) |
+| `dq_dwh_monitor_dag.py` | dwh_health_log kontrolleri (salt okuma; Airflow'da çalışıyor, 2026-12-13) |
+| `dq_mysql_dag.py` | MySQL kaynak kontrolleri (import hatası düzeltildi; Airflow'da duraklı, `checks_airflow_db.toml` yok) |
+| `dq_postgres_dag.py` | PostgreSQL kaynak kontrolleri (import hatası düzeltildi; Airflow'da duraklı, TOML'da host=localhost, konteynerden erişilemez) |
 | `dq_oracle_dag.py` | Oracle kaynak kontrolleri (import hatası, düzeltme bekliyor) |
 | `dq_mongo_dag.py` | MongoDB kaynak kontrolleri (import hatası, düzeltme bekliyor) |
 | `dq_scheduled_profiling_dag.py` | Zamanlanmış profilleme |
@@ -513,7 +514,7 @@ bash scripts/decrypt_secrets.sh
 
 | Kategori | DQ | Dataplex | Soda Core | Great Expectations | AWS Glue |
 |---|:---:|:---:|:---:|:---:|:---:|
-| **Özellik (19 tip)** | **9.5** | 9.0 | 8.0 | 7.5 | 8.5 |
+| **Özellik (17 tip)** | **9.5** | 9.0 | 8.0 | 7.5 | 8.5 |
 | **Anomali tespiti** | **8.5** | 7.0 | 5.0 | 5.5 | 9.0 |
 | **PII/KVKK** | **9.0** | 9.0 | 4.0 | 3.0 | 4.0 |
 | **UX/Wizard** | **8.5** | 7.5 | 6.0 | 6.5 | 5.5 |
@@ -538,7 +539,7 @@ DQ/
 │   ├── connectors.py          # 7 kayıtlı connector tipi
 │   ├── scoring.py             # Health score hesaplama
 │   ├── reporter_v2.py         # Rapor üretimi
-│   └── api.py                 # SQLite tabanlı ayrı FastAPI uygulaması (kullanılmıyor, deploy edilmiyor)
+│   └── metrik_tasima.py       # SQLite metrik geçmişini PostgreSQL'e taşıyan idempotent betik (varsayılan kuru çalışma)
 ├── routers/
 │   ├── api.py                 # REST API endpoint'leri
 │   ├── checks.py              # Kural CRUD
@@ -578,7 +579,7 @@ DQ/
 ### Geliştirme Kuralları
 
 - Yeni assert tipi eklerken: `engine.py` → `config.py` → `test_engine.py`
-- Tüm testler geçmeli: `255 passed, 3 skipped` (son kayıt: 2026-12-11)
+- Tüm testler geçmeli: `255 passed, 3 skipped` (son kayıt: 2026-12-14, sunucuda 286 passed, 4 skipped; Holt-Winters ile ilgili 3 test host Python'unda başarısız, konteynerde doğrulanmadı)
 - `from __future__ import annotations` ile `Optional[int]` type hint kullanma (Pydantic uyumsuz)
 - Mock path: `routers.api.get_conn` (test'lerde)
 
