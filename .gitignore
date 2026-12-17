@@ -11,3 +11,6 @@ venv/
 secrets/.env.secrets
 secrets/files/
 data/
+*.yedek-*
+*.yedek
+*.log
