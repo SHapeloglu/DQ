@@ -1,6 +1,8 @@
 """routers/ui.py — /wizard, /import, /runs UI route'ları"""
 from __future__ import annotations
 
+from urllib.parse import quote_plus
+
 from fastapi import APIRouter, Request, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -61,8 +63,8 @@ async def import_toml(file: UploadFile = File(...)):
             status_code=303
         )
     except Exception as e:
-        # DİKKAT: Hata metni URL'ye olduğu gibi ekleniyor (boşluk ve özel karakterler kodlanmadan). Uzun ya da özel karakterli hatalarda bağlantı bozulabilir.
-        return RedirectResponse(f"/import?error={str(e)}", status_code=303)
+        # Hata metni URL'ye kodlanarak eklenir: boşluk, & ve satır sonu gibi karakterler bağlantıyı bozmaz ya da parametre enjekte etmez.
+        return RedirectResponse(f"/import?error={quote_plus(str(e))}", status_code=303)
 
 
 # ── Run Geçmişi ───────────────────────────────────────────────────────────────
