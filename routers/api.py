@@ -1,6 +1,7 @@
 """routers/api.py — /api/* + /odata route'ları"""
 from __future__ import annotations
 import json as _json
+import logging
 from typing import List, Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -11,6 +12,7 @@ from sifre_kasasi import encrypt_secret
 
 from database import get_conn, release_conn
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -626,8 +628,10 @@ async def profile_export(source_id: int, format: str = "csv"):
 
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        # Ayrıntı yalnız sunucu günlüğüne yazılır; istemciye iç hata metni (sürücü/SQL mesajı) gönderilmez.
+        logger.exception("profil dışa aktarma hatası (source_id=%s)", source_id)
+        raise HTTPException(status_code=500, detail="Dışa aktarma sırasında bir hata oluştu")
     finally:
         if conn is not None:
             release_conn(conn)

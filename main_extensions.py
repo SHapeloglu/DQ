@@ -322,7 +322,7 @@ def register_routes(app: FastAPI, templates: Jinja2Templates):
 
     # ── Migration ─────────────────────────────────────────────────────────────
 
-    # DİKKAT: Bu uç noktada rol kontrolü (require_role) görünmüyor. Yetkisiz kullanıcının tetiklememesi için koruma (kod ya da ağ katmanında) doğrulanmalı.
+    # Yetki: /admin/ öneki yetki kapısında (auth.ADMIN_YOL_ONEKLERI) admin rolü ister; buna ek rol kontrolü gerekmez.
     @app.post("/admin/migrate")
     def admin_migrate():
         """test_flag ve non_active_description kolonlarını ekle."""
