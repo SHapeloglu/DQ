@@ -87,8 +87,8 @@ Wizard → kural DB'ye yazılır → Airflow DQOperator → CheckEngine.run()
 ---
 
 ## Docker
-- `dq-web` → 0.0.0.0:8002 (uvicorn)
-- veritabanı: ortak `mysql-ortak` (2026-10-18'de `dq-db` konteyneri kaldırıldı; eski konteyner/volume yedek olarak duruyor)
+- `dq-web` → 127.0.0.1:8002 → konteyner 8000 (uvicorn; dış erişim nginx üzerinden, PR #15)
+- veritabanı: ortak `mysql-ortak` (2026-10-18'de `dq-db` konteyneri kaldırıldı; eski konteyner ve volume artık yok, 2026-11-11 kontrol)
 - requirements.txt: statsmodels==0.14.2 + numpy==1.26.4 + psycopg2==2.9.9
 
 ---
@@ -99,12 +99,12 @@ Wizard → kural DB'ye yazılır → Airflow DQOperator → CheckEngine.run()
 - `column_profiles` (+ business_name, description, owner, tags, is_pii, pii_type)
 - `alert_settings` (id=1 singleton)
 - `rule_library` (column_name_pattern, rule_type, times_used, times_accepted, times_rejected)
-- MetricStore: PostgreSQL dwh_health_log.dq_metrics (name, value, run_at)
+- MetricStore: PostgreSQL `dqmetrics` veritabanı, `dwh_health_log.dq_metrics` (name, value, run_at); SQLite canlıda kullanılmıyor (2026-12-15 cutover)
 
 ---
 
 ## Test Durumu
-**196 passed, 3 skipped ✅**
+**Son yerel ölçüm (2026-12-17, venv): 297 passed, 3 skipped, 2 failed (`ibm_db` eksik; DB2 testleri).** Sunucu kök Python'unda 2026-12-14: 286 passed, 4 skipped, 3 failed (Holt-Winters; konteynerde doğrulanmadı).
 
 ---
 

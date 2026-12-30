@@ -1,6 +1,6 @@
 # DQ — Data Quality Platform
 
-> **Durum notu (2026-11-24):** Bu belge kodla karşılaştırıldı (`main` 846c71d). Veritabanı bağlantısı ortak MySQL'deki **uygulama kullanıcısıdır** (`DB_HOST=mysql-ortak`, `DB_USER=uygulama`), root değildir. Kurulum için dışarıda hazır bir `mysql-ortak` konteyneri ve `ortak-db` Docker ağı gerekir. Yönlendirici dosyaları `routers/` altındadır. 2026-11-14 denetimi: aşağıdaki belge–kod farkları işaretlendi.
+> **Durum notu (2026-12-30):** Bu belge kodla karşılaştırıldı (`main` 7828f7b). Veritabanı bağlantısı ortak MySQL'deki **uygulama kullanıcısıdır** (`DB_HOST=mysql-ortak`, `DB_USER=uygulama`), root değildir. Kurulum için dışarıda hazır bir `mysql-ortak` konteyneri ve `ortak-db` Docker ağı gerekir. Yönlendirici dosyaları `routers/` altındadır. 2026-11-14 denetimi: aşağıdaki belge–kod farkları işaretlendi.
 
 > **Self-hosted, açık kaynak veri kalitesi platformu.**  
 > PII/KVKK tespiti, anomali analizi ve 17 çağrılabilir assert tipiyle rakip ticari çözümlere kıyasla **tahmini %99 daha düşük toplam sahip olma maliyeti.**
@@ -12,7 +12,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)](https://www.mysql.com/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue)](https://docs.docker.com/compose/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-lightgrey)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-286%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/Tests-297%20passed-brightgreen)]()
 
 ---
 
@@ -209,7 +209,9 @@ secrets/
 
 ### PostgreSQL MetricStore (Opsiyonel)
 
-Anomali geçmişi ve metrik depolama için:
+Anomali geçmişi ve metrik depolama için. Canlı kurulumda 15 Aralık 2026'dan beri kullanılıyor; Airflow ve dq-web aynı secret'ı okur.
+
+> **Yetki:** `MetricStore` açılışta `CREATE SCHEMA IF NOT EXISTS` çalıştırır. Rolün veritabanında CREATE yetkisi olmalı: `GRANT CREATE ON DATABASE dqmetrics TO <rol>;`. Yoksa anomali tespiti `permission denied` ile düşer (2026-12-30'da bu nedenle düzeltildi).
 
 ```bash
 # PostgreSQL'de şema oluştur
@@ -579,7 +581,7 @@ DQ/
 ### Geliştirme Kuralları
 
 - Yeni assert tipi eklerken: `engine.py` → `config.py` → `test_engine.py`
-- Tüm testler geçmeli: `255 passed, 3 skipped` (son kayıt: 2026-12-14, sunucuda 286 passed, 4 skipped; Holt-Winters ile ilgili 3 test host Python'unda başarısız, konteynerde doğrulanmadı)
+- Tüm testler geçmeli: son yerel ölçüm (2026-12-17, venv, statsmodels dahil) 297 passed, 3 skipped, 2 failed (`ibm_db` yüklü değil; iki DB2 testi ortamdan kaynaklı). Sunucu kök Python'unda 2026-12-14: 286 passed, 4 skipped, 3 failed (Holt-Winters; konteynerde doğrulanmadı)
 - `from __future__ import annotations` ile `Optional[int]` type hint kullanma (Pydantic uyumsuz)
 - Mock path: `routers.api.get_conn` (test'lerde)
 
